@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Listing personal & work apps for cloning and freezing -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!-- Installing cloned/local APKs inside Work Profile -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- Optional Android 11+ cross-profile API -->
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_PROFILES" />
+
+    <!-- Media & files for in-app File Shuttle quick picker -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <!-- Notifications & Foreground service for screen-off auto-refreeze -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+
+    <uses-feature
+        android:name="android.software.managed_users"
+        android:required="false" />
+
+    <application
+        android:name=".DualWorkApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.DualWork">
+
+        <!-- Main Compose UI -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android 12+ (API 31+) Managed Profile Provisioning Mode -->
+        <activity
+            android:name=".admin.ProvisioningModeActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@style/Theme.DualWork.Translucent">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android 12+ (API 31+) Admin Policy Compliance -->
+        <activity
+            android:name=".admin.PolicyComplianceActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@style/Theme.DualWork.Translucent">
+            <intent-filter>
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Cross-Profile Command Bridge (Personal <-> Work) -->
+        <activity
+            android:name=".bridge.CrossProfileCommandActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:finishOnTaskLaunch="true"
+            android:theme="@style/Theme.DualWork.Translucent">
+            <intent-filter>
+                <action android:name="com.dualwork.app.action.CLONE_APP" />
+                <action android:name="com.dualwork.app.action.INSTALL_APK_IN_WORK" />
+                <action android:name="com.dualwork.app.action.FREEZE_APP" />
+                <action android:name="com.dualwork.app.action.UNFREEZE_APP" />
+                <action android:name="com.dualwork.app.action.BATCH_TOGGLE_PAUSE" />
+                <action android:name="com.dualwork.app.action.UPDATE_PRIVACY" />
+                <action android:name="com.dualwork.app.action.PIN_UNFREEZE_SHORTCUT" />
+                <action android:name="com.dualwork.app.action.REQUEST_WIPE" />
+                <action android:name="com.dualwork.app.action.SYNC_HEALTH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- File Shuttle Share Sheet Receiver (accepts files from either profile) -->
+        <activity
+            android:name=".shuttle.FileShuttleReceiverActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/shuttle_share_label"
+            android:theme="@style/Theme.DualWork.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.dualwork.app.action.SHUTTLE_RECEIVE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Auto-Unfreeze Shortcut Launcher -->
+        <activity
+            android:name=".freezer.UnfreezeLaunchActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.DualWork.Translucent">
+            <intent-filter>
+                <action android:name="com.dualwork.app.action.UNFREEZE_AND_LAUNCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- DeviceAdminReceiver -->
+        <receiver
+            android:name=".admin.DualWorkAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+                <action android:name="android.app.action.MANAGED_PROFILE_ADDED" />
+                <action android:name="android.app.action.MANAGED_PROFILE_REMOVED" />
+                <action android:name="android.app.action.MANAGED_PROFILE_AVAILABLE" />
+                <action android:name="android.app.action.MANAGED_PROFILE_UNAVAILABLE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- PackageInstaller callback receiver -->
+        <receiver
+            android:name=".cloner.InstallStatusReceiver"
+            android:exported="false" />
+
+        <!-- Boot receiver to restore scheduled auto-pause -->
+        <receiver
+            android:name=".scheduler.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Home Screen Widget -->
+        <receiver
+            android:name=".widget.WorkProfileWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.dualwork.app.action.WIDGET_TOGGLE_PAUSE" />
+                <action android:name="com.dualwork.app.action.WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/work_profile_widget_info" />
+        </receiver>
+
+        <!-- Quick Settings Tile -->
+        <service
+            android:name=".tile.WorkProfileTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_work_badge"
+            android:label="@string/qs_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+        </service>
+
+        <!-- Dynamic ACTION_SCREEN_OFF listener for auto-refreeze / auto-pause -->
+        <service
+            android:name=".freezer.ScreenOffMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Theo dõi sự kiện tắt màn hình để tự động đóng băng ứng dụng Hồ sơ công việc theo cài đặt người dùng." />
+        </service>
+
+        <!-- File Shuttle DocumentsProvider (Shelter-style SAF bridge) -->
+        <provider
+            android:name=".shuttle.DualWorkDocumentsProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+        <!-- FileProvider for sharing APKs and shuttle files safely -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+</manifest>

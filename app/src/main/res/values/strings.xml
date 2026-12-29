@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DualWork</string>
+    <string name="work_profile_name">Công việc</string>
+    <string name="device_admin_description">Quản lý Hồ sơ công việc riêng biệt (DualWork) giúp nhân bản ứng dụng, đóng băng ứng dụng tiết kiệm pin và chuyển file an toàn hai chiều.</string>
+    <string name="shuttle_share_label">DualWork Shuttle (Lưu hồ sơ đối diện)</string>
+    <string name="qs_tile_label">Hồ sơ CV</string>
+    <string name="widget_label">DualWork - Bật/Tắt nhanh</string>
+    <string name="widget_description">Tạm dừng hoặc bật lại toàn bộ Hồ sơ công việc chỉ với 1 chạm.</string>
+    <string name="channel_shuttle_name">Chuyển file (File Shuttle)</string>
+    <string name="channel_shuttle_desc">Thông báo khi nhận file từ hồ sơ đối diện</string>
+    <string name="channel_monitor_name">Tự động đóng băng</string>
+    <string name="channel_monitor_desc">Giữ tác vụ nhẹ để tự đóng băng app khi tắt màn hình</string>
+    <string name="channel_schedule_name">Lịch tạm dừng Hồ sơ CV</string>
+    <string name="channel_schedule_desc">Thông báo khi Hồ sơ công việc tự tạm dừng theo lịch</string>
+    <string name="documents_provider_title">DualWork Shuttle</string>
+    <string name="documents_provider_summary">Kho chuyển file giữa Cá nhân &amp; Công việc</string>
+</resources>
